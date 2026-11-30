@@ -14,7 +14,7 @@ A native Windows desktop application that shows live download and upload speeds 
 
 ## ✨ Key Features
 
-### 📊 Live Network Monitoring (New in 0.1)
+### 📊 Live Network Monitoring
 Know what the connection is doing before you change anything.
 - **Whole-PC download and upload rates**, refreshed every second, with a **60-second chart**.
 - **Per-application accounting** through a real-time ETW `Microsoft-Windows-Kernel-Network` session: process name, PID, icon, live rates and session totals in one table.
@@ -82,21 +82,6 @@ Two directions, two scopes, one rule set.
 - **No account, no sign-in and no telemetry.** Counters, rules and settings stay in one local JSON file.
 - The shaper driver is loaded **dynamically at runtime**; without it the app stays fully usable as a monitor and the status bar says *WinDivert missing*.
 - Nothing is uploaded anywhere; the app only measures and enforces locally.
-
----
-
-## 🛠️ What's New in 0.1.0
-
-- **Live monitoring** for the whole PC and for every application, sampled once per second.
-- **Per-app table** with names, icons, PIDs, live rates, session totals and inline limit controls.
-- **Global and per-app caps** in both directions, enforced with token buckets.
-- **One-click internet blocking** per process, restorable to the previous limit.
-- **Temporary limits** with countdowns and automatic restore.
-- **Quick profiles**: Normal, Gaming, Strict Saver and your own saved sets.
-- **Session data alerts** with optional auto-block.
-- **Taskbar speed widget** with an upward popup menu and a matching tray menu.
-- **Elevated autostart** and a system tray icon.
-- **English / Arabic** UI with full RTL, dark and light themes.
 
 ---
 
