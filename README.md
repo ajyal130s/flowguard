@@ -116,8 +116,7 @@ The official installer automatically places **`WinDivert.dll`** and **`WinDivert
 
 Because the driver is loaded dynamically, the project builds and runs all monitoring features even without WinDivert present. If the driver files are missing, the app remains fully operational as a monitor and indicates *WinDivert missing* in the status bar.
 
-> WinDivert is dual-licensed (LGPLv3 / commercial) and is **not** part of this repository's source code.
-
+> WinDivert is dual-licensed under the GNU Lesser General Public License v3 (LGPLv3) or GNU General Public License v2 (GPLv2), and is used here under the terms of LGPLv3.
 ---
 
 ## 📁 Configuration Storage
