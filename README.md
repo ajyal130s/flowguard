@@ -2,7 +2,7 @@
 
 # 🛡️ AJYAL FlowGuard — Real-Time Network Monitor & Bandwidth Controller for Windows
 
-A native Windows desktop application that shows live download and upload speeds for the whole PC and for every application, then caps or blocks that traffic globally or per process. Version **0.1.0** runs on a Tauri 2 shell with local monitoring and a packet-level shaper — fast, local, and fully bilingual.
+A native Windows desktop application that monitors real-time download and upload speeds across your entire PC and per individual application, allowing you to cap or block traffic globally or per process. Built on **Tauri 2**, version **0.1.0** combines low-overhead local monitoring with a packet-level bandwidth shaper — fast, private, and fully bilingual.
 
 🌐 **Official Website:** [ajyal-flowguard.netlify.app](https://ajyal-flowguard.netlify.app)
 
@@ -15,86 +15,86 @@ A native Windows desktop application that shows live download and upload speeds 
 ## ✨ Key Features
 
 ### 📊 Live Network Monitoring
-Know what the connection is doing before you change anything.
-- **Whole-PC download and upload rates**, refreshed every second, with a **60-second chart**.
-- **Per-application accounting** through a real-time ETW `Microsoft-Windows-Kernel-Network` session: process name, PID, icon, live rates and session totals in one table.
-- **Interface totals from IP Helper** (`GetIfTable2`), filtered to adapters that are up and flagged as hardware — virtual miniports and loopback cannot multiply the reading.
-- **Rates from measured elapsed time**, not from an assumed tick, so a delayed or coalesced sample cannot distort the number.
-- **Loopback excluded** and ETW duplicates dropped, so the table agrees with the link.
-- **Dashboard / Applications switch** gives the process table the whole window when you need it.
+Gain clear visibility into your bandwidth usage before making any adjustments.
+- **System-wide download and upload rates**, updated every second alongside a **60-second live chart**.
+- **Per-application traffic accounting** powered by a real-time ETW `Microsoft-Windows-Kernel-Network` session: displays process name, PID, icon, live transfer rates, and session totals in a unified table.
+- **Hardware-filtered interface totals via IP Helper** (`GetIfTable2`), restricted to active physical adapters so virtual miniports and loopback interfaces never inflate readings.
+- **True elapsed-time rate calculations** rather than fixed-tick assumptions, preventing delayed or coalesced samples from skewing throughput numbers.
+- **Loopback exclusion** and ETW duplicate filtering ensure table metrics align accurately with actual link activity.
+- **Dashboard / Applications view toggle** expands the process table to fill the entire window whenever needed.
 
 ### 🚦 Global & Per-App Bandwidth Limits
-Two directions, two scopes, one rule set.
-- Set a **download cap** and an **upload cap** for the whole PC, for a single process, or for both at once.
-- Every value is stored in **KiB/s** and enforced with a token bucket: packets within budget are re-injected, over-budget packets are dropped, which is how TCP is slowed.
-- **Per-app rules are matched by executable path *and* process name**, not by PID — a rule saved today catches the next launch of that app with a new PID.
-- A process started while FlowGuard runs is **bound and enforced in real time**.
-- **Unlimited** and **Blocked (0 KB/s)** are explicit states, not magic numbers hidden in the UI.
-- Turning the **global limit off** removes only the global rule; active per-app limits stay exactly as they were.
-- Settings are **migrated on load**, so an older file can never silently turn a limit into a block.
+Two directions, two scopes, one unified rule set.
+- Set independent **download and upload caps** for the entire system, a single process, or both simultaneously.
+- All limits are stored in **KiB/s** and enforced via a token-bucket shaper: packets within budget are re-injected, while excess packets are dropped to naturally throttle TCP throughput.
+- **Per-app rules match by both executable path *and* process name** rather than PID — ensuring saved rules persist seamlessly across application restarts.
+- Newly launched processes are **detected, bound, and throttled in real time** while FlowGuard is active.
+- **Unlimited** and **Blocked (0 KB/s)** are represented as explicit states in the UI rather than ambiguous magic values.
+- Disabling the **Global Limit** removes only the system-wide cap while keeping all active per-app rules intact.
+- **Automatic settings migration on load** guarantees legacy configuration files never silently convert a speed limit into a full block.
 
-### ⛔ Block Internet Instantly
-- Every row in **Applications** has a network icon button: one click blocks that process, another restores it.
-- The icon turns **red when blocked** and teal when allowed; the state is persisted, mirrored in the app-rules list, the tray menu and the widget badge.
-- Blocking is enforced as `0 / 0`; the previously stored caps are kept, so unblocking restores the exact limit you had.
+### ⛔ One-Click Internet Blocking
+- Every row in **Applications** includes a network toggle icon: one click blocks the process, and a second click restores access.
+- The icon turns **red when blocked** and teal when allowed; states persist across restarts and sync across the app-rules list, system tray menu, and taskbar widget badge.
+- Blocking enforces a `0 / 0` cap while preserving previously configured speed limits, so unblocking immediately restores your exact prior thresholds.
 
 ### ⏱️ Temporary Limits with Auto-Revert
-- The Global panel and the app-limit modal both offer a **duration**: no timer, 15m, 30m, 1h, 2h or custom minutes.
-- FlowGuard stores the expiry and a snapshot of the previous state, then shows a **live countdown** on the row.
-- When the timer passes, the previous rule is restored, persisted and re-applied, and a toast confirms it.
-- Nothing is left behind if you close the window — the restore is driven by the background sampler.
+- Both the Global panel and the per-app limit modal support **timed durations**: no timer, 15m, 30m, 1h, 2h, or custom minutes.
+- FlowGuard records the expiration timestamp alongside a snapshot of the prior state and displays a **live countdown** directly on the row.
+- Once the timer expires, the previous rule is automatically restored, saved, and re-applied, accompanied by a confirmation toast.
+- Closing the main window does not interrupt active timers — restoration is handled reliably by the background sampler.
 
 ### 🎛️ Quick Profiles
-- Three built-in profiles: **Normal / Unlimited**, **Gaming / Low Latency** (20 MB/s down · 4 MB/s up) and **Strict Saver** (1 MB/s down · 256 KB/s up).
-- Save the current rule set under your own name with **+** in the Profiles panel.
-- Switching a profile applies its **global limit and every per-app rule atomically**, updates the dashboard immediately, and marks the active profile in the tray and widget menus.
-- Built-in profiles cannot be deleted; editing rules by hand switches the selection to **Custom**.
+- Includes three built-in presets: **Normal / Unlimited**, **Gaming / Low Latency** (20 MB/s down · 4 MB/s up), and **Strict Saver** (1 MB/s down · 256 KB/s up).
+- Save your current rule configuration as a custom profile using the **+** button in the Profiles panel.
+- Switching profiles applies the **global limit and all per-app rules atomically**, refreshes the dashboard immediately, and marks the active profile in both the tray and widget menus.
+- Built-in profiles are protected from deletion; manually adjusting any rule automatically switches the active state to **Custom**.
 
 ### 🔔 Session Data Alerts
-- Set a **global threshold** in Settings → Shaping, or a **per-app threshold** in the limit modal, in MB.
-- When a threshold is reached, the row and its session counter are highlighted, a toast appears, and the widget shows an amber badge.
-- Optional **auto-block** cuts the app's internet at the same moment.
-- Alerts are dismissed once and do not repeat for the session; **Reset session counters** clears counters and acknowledgements together.
+- Configure a **global data threshold** under Settings → Shaping, or a **per-app threshold** inside the limit modal (in MB).
+- Reaching a threshold highlights the corresponding row and session counter, triggers a toast notification, and displays an amber badge on the taskbar widget.
+- Optional **auto-block** immediately cuts internet access for an application the moment its threshold is exceeded.
+- Alerts fire once per session without spamming; clicking **Reset session counters** clears both usage totals and alert acknowledgements.
 
-### 🖥️ Taskbar Speed Widget & Tray Menu
-- A compact, two-line, clock-style widget **docks next to the notification area**, on any taskbar edge, display and DPI.
-- It is borderless, transparent and always on top, and is marked as a tool window so it never appears in Alt+Tab and never steals focus.
-- **Re-docks itself every 1.5 s**, so resolution, taskbar and multi-monitor changes are picked up automatically.
-- Turn docking off and it becomes a **draggable floating pill**.
-- Clicking the widget opens a **themed popup that grows upward** from it: Open FlowGuard, **Profiles ▸**, Toggle Global Limit, Reset session counters, Exit.
-- A **system tray icon** mirrors the same actions, with a Profiles submenu and checkmarks.
+### 🖥️ Taskbar Speed Widget & System Tray Menu
+- A compact, two-line, clock-style widget **docks cleanly beside the notification area** on any taskbar edge, monitor, and DPI scaling setting.
+- Borderless, transparent, always on top, and flagged as a tool window so it never clutters `Alt+Tab` or steals window focus.
+- **Automatically re-docks every 1.5 seconds**, adapting seamlessly to display resolution, taskbar position, or multi-monitor changes.
+- Disable docking at any time to convert the widget into a **draggable floating pill**.
+- Clicking the widget opens a **themed upward popup menu** with quick actions: Open FlowGuard, **Profiles ▸**, Toggle Global Limit, Reset session counters, and Exit.
+- The **system tray icon** mirrors these controls, complete with a Profiles submenu and active state checkmarks.
 
 ### 🎨 Interface & Localisation
-- Native **Tauri 2** window with a frameless custom title bar and edge resizing.
-- **Dark and Light** themes, plus **Small / Medium / Large** text scaling.
-- Full **English** and **العربية** interfaces with proper **RTL** layout — the table, menus and the widget popup all mirror.
-- A collapsible sidebar and a collapsible speed overview keep the window usable at any size.
-- Spacing uses logical CSS properties throughout, so RTL is a layout, not a patch.
+- Native **Tauri 2** window featuring a custom frameless title bar and smooth edge resizing.
+- Supports **Dark and Light** themes alongside **Small / Medium / Large** text scaling.
+- Full **English** and **العربية** interfaces with native **RTL layout support** — mirroring tables, menus, and the widget popup cleanly.
+- A collapsible sidebar and collapsible speed overview keep the interface comfortable at any window size.
+- Built with logical CSS properties throughout, making RTL layout structural rather than patched.
 
 ### ⚙️ Settings & Persistence
-- `%APPDATA%\AJYAL FlowGuard\settings.json` is written **atomically** (temp file + rename) and holds everything: language, theme, startup options, global limit, per-app rules, blocked processes, profiles, active profile, timers and alert thresholds.
-- The saved rule set and the per-process trace are restored **at launch, before the UI is used**.
-- **Start with Windows** registers an elevated logon task (`ONLOGON` + `HIGHEST`) with `--minimized`, falling back to the per-user Run key if the task cannot be created — and the Settings tab tells you which mechanism is active.
-- **Repair startup entry** re-registers the entry if the executable moved.
+- `%APPDATA%\AJYAL FlowGuard\settings.json` is written **atomically** (via temp file + rename) and stores your language, theme, startup preferences, global limit, per-app rules, blocked processes, profiles, active profile, timers, and alert thresholds.
+- Saved rules and per-process monitoring initialize **immediately at launch, before the UI is opened**.
+- **Start with Windows** registers an elevated logon task (`ONLOGON` + `HIGHEST`) with `--minimized`, gracefully falling back to the per-user `Run` registry key if task creation is restricted — with the active method clearly indicated in Settings.
+- **Repair startup entry** re-registers the launch path if the executable is moved.
 
 ### 🔐 Privileges & Privacy
-- FlowGuard requests administrator rights through its application manifest, which is what makes per-app counters and shaping work without a second prompt.
-- **No account, no sign-in and no telemetry.** Counters, rules and settings stay in one local JSON file.
-- The shaper driver is loaded **dynamically at runtime**; without it the app stays fully usable as a monitor and the status bar says *WinDivert missing*.
-- Nothing is uploaded anywhere; the app only measures and enforces locally.
+- FlowGuard requests administrator privileges via its application manifest, enabling per-app counters and packet shaping without repeated UAC prompts.
+- **No accounts, no sign-ins, and zero telemetry.** All counters, rules, and preferences remain strictly inside a single local JSON file.
+- The shaper driver loads **dynamically at runtime**; if absent, FlowGuard continues functioning as a full-featured network monitor and displays *WinDivert missing* in the status bar.
+- Zero data ever leaves your machine; all measurement and enforcement happen 100% locally.
 
 ---
 
 ## 💻 System Requirements
 
-| | |
+| Requirement | Details |
 |---|---|
 | **Operating System** | Windows 10 / Windows 11 (64-bit) |
-| **Installation** | Standalone setup (`AJYAL_FlowGuard_Setup_v0.1.0.exe`) |
-| **Privileges** | Administrator — required for per-app counters and for enforcing limits |
-| **Shaping driver** | WinDivert 2.x (installed with the app) |
-| **Runtime** | WebView2 — pre-installed on Windows 11 and current Windows 10 |
-| **Internet** | Only for downloading the app and checking for updates |
+| **Installation** | Standalone installer (`AJYAL_FlowGuard_Setup_v0.1.0.exe`) |
+| **Privileges** | Administrator — required for per-app counters and traffic shaping |
+| **Shaping Driver** | WinDivert 2.x (bundled with the installer) |
+| **Runtime** | WebView2 — pre-installed on Windows 11 and up-to-date Windows 10 |
+| **Internet Access** | Required only for downloading the application and checking for updates |
 
 ---
 
@@ -104,29 +104,29 @@ Two directions, two scopes, one rule set.
 
 ---
 
-## 🧩 Enabling bandwidth limiting (WinDivert)
+## 🧩 Enabling Bandwidth Limiting (WinDivert)
 
-Windows has no user-mode API that can throttle an arbitrary process, so FlowGuard uses [WinDivert](https://reqrypt.org/windivert.html) — the same kernel-assist packet divert driver used by most Windows traffic-shaping tools.
+Because Windows does not expose a user-mode API to throttle arbitrary processes, FlowGuard relies on [WinDivert](https://reqrypt.org/windivert.html) — the industry-standard kernel-assist packet divert driver used by Windows traffic-shaping utilities.
 
-The installer places **`WinDivert.dll`** and **`WinDivert64.sys`** next to `ajyal-flowguard.exe`. For a manual or development build:
+The official installer automatically places **`WinDivert.dll`** and **`WinDivert64.sys`** alongside `ajyal-flowguard.exe`. For manual or development builds:
 
 1. Download the **WinDivert 2.2 x64** package from <https://reqrypt.org/windivert.html>.
-2. Copy **`WinDivert.dll`** and **`WinDivert64.sys`** into the folder containing `ajyal-flowguard.exe`.
-3. Start the app (it elevates itself), then set a limit or block an app.
+2. Copy **`WinDivert.dll`** and **`WinDivert64.sys`** into the directory containing `ajyal-flowguard.exe`.
+3. Launch FlowGuard (it will self-elevate), then apply a bandwidth cap or block any application.
 
-The driver is loaded dynamically, so the project compiles and every other feature works without it. If the files are missing, the app stays fully usable and the status bar shows *WinDivert missing*.
+Because the driver is loaded dynamically, the project builds and runs all monitoring features even without WinDivert present. If the driver files are missing, the app remains fully operational as a monitor and indicates *WinDivert missing* in the status bar.
 
-> WinDivert is dual-licensed (LGPLv3 / commercial) and is **not** part of this repository's source.
+> WinDivert is dual-licensed (LGPLv3 / commercial) and is **not** part of this repository's source code.
 
 ---
 
-## 📁 Where your settings live
+## 📁 Configuration Storage
 
 ```
 %APPDATA%\AJYAL FlowGuard\settings.json
 ```
 
-This file holds your language, theme, startup options, global limit, per-app rules, blocked processes, profiles, temporary-limit state and alert thresholds. It is written atomically, so an interrupted save cannot leave a half-written rule set.
+This file stores your language, theme, startup preferences, global limit, per-app rules, blocked processes, profiles, temporary-limit states, and alert thresholds. Atomic file writes ensure an unexpected shutdown or power loss never leaves behind a corrupted configuration.
 
 ---
 
@@ -146,9 +146,9 @@ This file holds your language, theme, startup options, global limit, per-app rul
 
 **© 2024–2026 Ajyal Stationery & Copy Center. All Rights Reserved.**
 
-AJYAL FlowGuard is proprietary software. Unauthorized copying, modification, distribution, reverse engineering, decompilation, or resale of this software — in whole or in part — is strictly prohibited without prior written permission from the author (Ajyal Stationery & Copy Center).
+AJYAL FlowGuard is proprietary software. Unauthorized copying, modification, distribution, reverse engineering, decompilation, or resale of this software — in whole or in part — is strictly prohibited without prior written permission from the publisher (Ajyal Stationery & Copy Center).
 
-This software is licensed, not sold. Your use is governed by the terms of the AJYAL End-User License Agreement (`EULA_EN.rtf` / `EULA_AR.rtf`).
+This software is licensed, not sold. Your use is governed by the terms of the AJYAL End-User License Agreement (`EULA.md` / `EULA.ar.md`).
 
 For licensing, commercial use, or partnership inquiries: **ajyalsupport@gmail.com**
 
