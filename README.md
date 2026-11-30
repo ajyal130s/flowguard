@@ -148,7 +148,7 @@ This file stores your language, theme, startup preferences, global limit, per-ap
 
 AJYAL FlowGuard is proprietary software. Unauthorized copying, modification, distribution, reverse engineering, decompilation, or resale of this software — in whole or in part — is strictly prohibited without prior written permission from the publisher (Ajyal Stationery & Copy Center).
 
-This software is licensed, not sold. Your use is governed by the terms of the AJYAL End-User License Agreement (`EULA.md` / `EULA.ar.md`).
+This software is licensed, not sold. Your use is governed by the terms of the [Ajyal End-User License Agreement.](./EULA.md)
 
 For licensing, commercial use, or partnership inquiries: **ajyalsupport@gmail.com**
 
